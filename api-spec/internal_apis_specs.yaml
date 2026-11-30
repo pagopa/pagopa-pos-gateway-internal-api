@@ -1253,7 +1253,6 @@ components:
           type: object
           examples:
             - channel: POS
-      # nav generation mode present only in case
       if:
         properties:
           navGenerationMode:
