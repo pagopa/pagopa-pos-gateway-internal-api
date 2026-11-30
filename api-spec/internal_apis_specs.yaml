@@ -1233,7 +1233,6 @@ components:
             - TO_CREATE
             - TO_CREATE_PROVIDED_IUV
         navGenerationDetails:
-          # Può essere l'oggetto con lo IUV oppure null
           oneOf:
             - $ref: '#/components/schemas/NavWithProvidedIuv'
             - type: 'null'
