@@ -1215,10 +1215,10 @@ components:
     InstallmentDetail:
       type: object
       required:
-        - navGenerationMode
         - description
         - dueDate
         - transferList
+        - navGenerationDetails
       properties:
         transferList:
           type: array
@@ -1226,16 +1226,15 @@ components:
           maxItems: 5
           items:
             $ref: '#/components/schemas/TransferItem'
-        navGenerationMode:
-          type: string
-          description: NAV generation modalities
-          enum:
-            - TO_CREATE
-            - TO_CREATE_PROVIDED_IUV
         navGenerationDetails:
           oneOf:
             - $ref: '#/components/schemas/NavWithProvidedIuv'
-            - type: 'null'
+            - $ref: '#/components/schemas/NavWithoutProvidedIuv'
+          discriminator:
+            propertyName: type
+            mapping:
+              TO_CREATE: '#/components/schemas/NavWithoutProvidedIuv'
+              TO_CREATE_PROVIDED_IUV: '#/components/schemas/NavWithProvidedIuv'
         description:
           maxLength: 140
           minLength: 0
@@ -1252,28 +1251,30 @@ components:
           type: object
           examples:
             - channel: POS
-      if:
-        properties:
-          navGenerationMode:
-            const: TO_CREATE_PROVIDED_IUV
-      then:
-        required:
-          - navGenerationDetails
-        properties:
-          navGenerationDetails:
-            $ref: '#/components/schemas/NavWithProvidedIuv'
-      else:
-        properties:
-          navGenerationDetails:
-            type: 'null'
+    NavWithoutProvidedIuv:
+      type: object
+      properties:
+        type:
+          type: string
+          description: discriminator field
+          pattern: "^TO_CREATE$"
+      required:
+        - type
     NavWithProvidedIuv:
       type: object
       properties:
+        type:
+          type: string
+          description: discriminator field
+          pattern: "^TO_CREATE_PROVIDED_IUV$"
         iuv:
           type: string
+          description: IUV field
+          pattern: '^\d{17}$'
           examples:
-            - '020001000000123456'
+            - '02000100000012345'
       required:
+        - type
         - iuv
     DebtPositionResponse:
       type: object
